@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CORE MUFINS II - Pola Jurnal Asuransi MPM (Bank Giro Reconcile)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Gaya klasik khusus tampilan CORE MUFINS II */
+    body {
+      font-family: Tahoma, Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      background-color: #fbfdff;
+      color: #222222;
+      margin: 0;
+      padding: 0;
+    }
+
+    .mufins-topbar {
+      background: linear-gradient(to bottom, #ffffff 0%, #f2f5f9 100%);
+      border-bottom: 1px solid #d0d7de;
+    }
+
+    .mufins-navbar {
+      background-color: #283553;
+      border-bottom: 2px solid #1b2438;
+    }
+
+    .mufins-navbar a {
+      border-right: 1px solid #3c4d73;
+    }
+
+    .mufins-navbar a:hover,
+    .mufins-navbar a.active {
+      background-color: #1b2438;
+    }
+
+    /* Tabel Pola Jurnal Bank Giro Reconcile */
+    .reconcile-block {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      border: 1px solid #999999;
+    }
+
+    .reconcile-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .reconcile-title-row th {
+      background-color: #1e272d;
+      color: #ffffff;
+      font-weight: normal;
+      font-size: 11px;
+      text-align: center;
+      padding: 5px 8px;
+      border-bottom: 1px solid #ffffff;
+    }
+
+    .reconcile-formula-row th {
+      background-color: #1e272d;
+      color: #ffffff;
+      font-weight: normal;
+      font-size: 11px;
+      text-align: left;
+      padding: 5px 8px;
+      border-right: 1px solid #ffffff;
+      white-space: nowrap;
+    }
+
+    .reconcile-formula-row th:last-child {
+      border-right: none;
+    }
+
+    .reconcile-input-row td {
+      background-color: #cccccc;
+      padding: 4px 8px;
+      border-right: 1px solid #b5b5b5;
+    }
+
+    .reconcile-input-row td:last-child {
+      border-right: none;
+    }
+
+    .amount-input {
+      width: 135px;
+      height: 22px;
+      padding: 2px 6px;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 11px;
+      text-align: right;
+      border: 1px solid #767676;
+      border-radius: 2px;
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    .amount-input:focus {
+      outline: 1px solid #283553;
+      background-color: #fffef0;
+    }
+
+    .btn-mufins {
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 11px;
+      padding: 4px 10px;
+      background: linear-gradient(to bottom, #ffffff 0%, #e1e5ea 100%);
+      border: 1px solid #8c959f;
+      border-radius: 3px;
+      color: #222222;
+      cursor: pointer;
+    }
+
+    .btn-mufins:hover {
+      background: linear-gradient(to bottom, #f4f6f8 0%, #d5dce3 100%);
+    }
+
+    .btn-mufins:active {
+      background: #cfd6de;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header CORE MUFINS II -->
+  <header class="mufins-topbar px-4 py-1.5 flex flex-wrap justify-between items-center gap-2">
+    <div class="flex items-center gap-2">
+      <div class="w-7 h-7 rounded-full bg-[#d71920] text-white font-bold text-sm flex items-center justify-center shadow-sm">
+        S
+      </div>
+      <div>
+        <div class="text-[10px] text-gray-600 leading-none">multifinance</div>
+        <div class="text-[16px] font-bold text-gray-900 leading-tight">sinarmas</div>
+      </div>
+    </div>
+    <div class="text-right text-[11px] leading-snug">
+      <div class="text-[14px] font-bold text-[#1e272d]">CORE MUFINS II</div>
+      <div>Start Of Day : 8 October 2026</div>
+      <div>Selamat Datang <strong>chcpk1</strong> &nbsp;|&nbsp; <span class="underline cursor-pointer">Logout</span></div>
+    </div>
+  </header>
+
+  <!-- Navigation Bar -->
+  <nav class="mufins-navbar text-white flex items-center px-2.5 h-6 text-[11px] overflow-x-auto">
+    <a href="#home" class="px-3 py-1 whitespace-nowrap">Home</a>
+    <a href="#admin" class="px-3 py-1 whitespace-nowrap">Admin</a>
+    <a href="#accounting" class="active px-3 py-1 whitespace-nowrap font-bold">Accounting</a>
+    <a href="#cf" class="px-3 py-1 whitespace-nowrap">CF</a>
+  </nav>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 p-3 sm:p-4 max-w-full">
+    <div class="text-[#1f6feb] text-[11px] mb-2">
+      Accounting &gt; Bank Giro Reconcile &gt; Tambahan Pola Jurnal Asuransi MPM
+    </div>
+
+    <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
+      <h1 class="text-[12px] font-bold text-[#b91c1c] uppercase tracking-wide">
+        Pola Jurnal COA - Asuransi MPM (Tambahan dari Lampiran Sheet MPM)
+      </h1>
+      <span class="text-[11px] text-gray-600">
+        *Geser tabel ke kanan untuk melihat kolom rumus lengkap
+      </span>
+    </div>
+
+    <!-- Container Scroll Horizontal Pola Bank Giro Reconcile -->
+    <div class="w-full overflow-x-auto border border-[#b8bec4] bg-white p-1.5 rounded">
+      <div class="min-w-[1640px]" id="mpm-pattern-container">
+
+        <!-- Blok 1: Premi Asuransi CF MPM (Mobil) - 22340375 -->
+        <table class="reconcile-block" data-row="1">
+          <thead>
+            <tr class="reconcile-title-row">
+              <th colspan="3">Premi Asuransi CF MPM (Mobil)</th>
+            </tr>
+            <tr class="reconcile-formula-row">
+              <th class="w-[360px]">22340375 :: Other Payable - Premi Asuransi MPM <span class="inline-block ml-2.5 font-bold">=</span></th>
+              <th class="w-[640px]">Insurance Refund Report Print (Product: Mobil; Report Type Outstanding; Insurance Vendor: ASURANSI MPM; Insurance Vehicle Type: MOBIL; Kolom: Insurance Premi Debt; Sumber Pendanaan: SMMF) <span class="inline-block ml-2.5 font-bold">+</span></th>
+              <th class="w-[640px]">Insurance Refund Report Not Print (Product: Mobil; Report Type Outstanding; Insurance Vendor: ASURANSI MPM; Insurance Vehicle Type: MOBIL; Kolom: Insurance Premi Debt; Sumber Pendanaan: SMMF)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="reconcile-input-row">
+              <td><input type="text" class="amount-input coa-total" value="0.00" readonly title="Otomatis terhitung dari Report Print + Report Not Print" /></td>
+              <td><input type="text" class="amount-input val-print" value="0.00" aria-label="Report Print Blok 1" /></td>
+              <td><input type="text" class="amount-input val-not-print" value="0.00" aria-label="Report Not Print Blok 1" /></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Blok 2: Premi Asuransi CF MPM (Sale and Leaseback) - 22340129 -->
+        <table class="reconcile-block" data-row="2">
+          <thead>
+            <tr class="reconcile-title-row">
+              <th colspan="3">Premi Asuransi CF MPM (Sale and Leaseback)</th>
+            </tr>
+            <tr class="reconcile-formula-row">
+              <th class="w-[360px]">22340129 :: Other Payable - Premi Asuransi MPM (SLB) <span class="inline-block ml-2.5 font-bold">=</span></th>
+              <th class="w-[640px]">Insurance Refund Report Print (Product: Sale and Leaseback; Report Type Outstanding; Insurance Vendor: ASURANSI MPM; Insurance Vehicle Type: SLB; Kolom: Insurance Premi Debt; Sumber Pendanaan: SMMF) <span class="inline-block ml-2.5 font-bold">+</span></th>
+              <th class="w-[640px]">Insurance Refund Report Not Print (Product: Sale and Leaseback; Report Type Outstanding; Insurance Vendor: ASURANSI MPM; Insurance Vehicle Type: SLB; Kolom: Insurance Premi Debt; Sumber Pendanaan: SMMF)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="reconcile-input-row">
+              <td><input type="text" class="amount-input coa-total" value="0.00" readonly title="Otomatis terhitung dari Report Print + Report Not Print" /></td>
+              <td><input type="text" class="amount-input val-print" value="0.00" aria-label="Report Print Blok 2" /></td>
+              <td><input type="text" class="amount-input val-not-print" value="0.00" aria-label="Report Not Print Blok 2" /></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Blok 3: Premi Asuransi CF MPM (Mobil New Car) - 22340377 -->
+        <table class="reconcile-block" data-row="3">
+          <thead>
+            <tr class="reconcile-title-row">
+              <th colspan="3">Premi Asuransi CF MPM (Mobil New Car)</th>
+            </tr>
+            <tr class="reconcile-formula-row">
+              <th class="w-[360px]">22340377 :: Other Payable - Premi Asuransi New Car MPM <span class="inline-block ml-2.5 font-bold">=</span></th>
+              <th class="w-[640px]">Insurance Refund Report Print (Product: Mobil; Report Type Outstanding; Insurance Vendor: ASURANSI MPM; Insurance Vehicle Type: MOBIL BARU; Kolom: Insurance Premi Debt; Sumber Pendanaan: SMMF) <span class="inline-block ml-2.5 font-bold">+</span></th>
+              <th class="w-[640px]">Insurance Refund Report Not Print (Product: Mobil; Report Type Outstanding; Insurance Vendor: ASURANSI MPM; Insurance Vehicle Type: MOBIL BARU; Kolom: Insurance Premi Debt; Sumber Pendanaan: SMMF)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="reconcile-input-row">
+              <td><input type="text" class="amount-input coa-total" value="0.00" readonly title="Otomatis terhitung dari Report Print + Report Not Print" /></td>
+              <td><input type="text" class="amount-input val-print" value="0.00" aria-label="Report Print Blok 3" /></td>
+              <td><input type="text" class="amount-input val-not-print" value="0.00" aria-label="Report Not Print Blok 3" /></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Blok 4: Premi Asuransi CF MPM Niaga (Mobil) - 22340376 -->
+        <table class="reconcile-block" data-row="4">
+          <thead>
+            <tr class="reconcile-title-row">
+              <th colspan="3">Premi Asuransi CF MPM Niaga (Mobil)</th>
+            </tr>
+            <tr class="reconcile-formula-row">
+              <th class="w-[360px]">22340376 :: Other Payable - Premi Asuransi MPM (Niaga) <span class="inline-block ml-2.5 font-bold">=</span></th>
+              <th class="w-[640px]">Insurance Refund Report Print (Product: Mobil; Report Type Outstanding; Insurance Vendor: ASURANSI MPM; Insurance Vehicle Type: MOBIL NIAGA; Kolom: Insurance Premi Debt; Sumber Pendanaan: SMMF) <span class="inline-block ml-2.5 font-bold">+</span></th>
+              <th class="w-[640px]">Insurance Refund Report Not Print (Product: Mobil; Report Type Outstanding; Insurance Vendor: ASURANSI MPM; Insurance Vehicle Type: MOBIL NIAGA; Kolom: Insurance Premi Debt; Sumber Pendanaan: SMMF)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="reconcile-input-row">
+              <td><input type="text" class="amount-input coa-total" value="0.00" readonly title="Otomatis terhitung dari Report Print + Report Not Print" /></td>
+              <td><input type="text" class="amount-input val-print" value="0.00" aria-label="Report Print Blok 4" /></td>
+              <td><input type="text" class="amount-input val-not-print" value="0.00" aria-label="Report Not Print Blok 4" /></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Blok 5: Premi Asuransi CF MPM Niaga (Sale and Leaseback) - 22340131 -->
+        <table class="reconcile-block" data-row="5">
+          <thead>
+            <tr class="reconcile-title-row">
+              <th colspan="3">Premi Asuransi CF MPM Niaga (Sale and Leaseback)</th>
+            </tr>
+            <tr class="reconcile-formula-row">
+              <th class="w-[360px]">22340131 :: Other Payable - Premi Asuransi MPM (Niaga) - SLB <span class="inline-block ml-2.5 font-bold">=</span></th>
+              <th class="w-[640px]">Insurance Refund Report Print (Product: Sale and Leaseback; Report Type Outstanding; Insurance Vendor: ASURANSI MPM; Insurance Vehicle Type: SLB NIAGA; Kolom: Insurance Premi Debt; Sumber Pendanaan: SMMF) <span class="inline-block ml-2.5 font-bold">+</span></th>
+              <th class="w-[640px]">Insurance Refund Report Not Print (Product: Sale and Leaseback; Report Type Outstanding; Insurance Vendor: ASURANSI MPM; Insurance Vehicle Type: SLB NIAGA; Kolom: Insurance Premi Debt; Sumber Pendanaan: SMMF)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="reconcile-input-row">
+              <td><input type="text" class="amount-input coa-total" value="0.00" readonly title="Otomatis terhitung dari Report Print + Report Not Print" /></td>
+              <td><input type="text" class="amount-input val-print" value="0.00" aria-label="Report Print Blok 5" /></td>
+              <td><input type="text" class="amount-input val-not-print" value="0.00" aria-label="Report Not Print Blok 5" /></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Blok 6: Premi Asuransi CF MPM Niaga (Mobil New Car) - 22340378 -->
+        <table class="reconcile-block" data-row="6">
+          <thead>
+            <tr class="reconcile-title-row">
+              <th colspan="3">Premi Asuransi CF MPM Niaga (Mobil New Car)</th>
+            </tr>
+            <tr class="reconcile-formula-row">
+              <th class="w-[360px]">22340378 :: Other Payable - Premi Asuransi New Car MPM (Niaga) <span class="inline-block ml-2.5 font-bold">=</span></th>
+              <th class="w-[640px]">Insurance Refund Report Print (Product: Mobil; Report Type Outstanding; Insurance Vendor: ASURANSI MPM; Insurance Vehicle Type: MOBIL NIAGA BARU; Kolom: Insurance Premi Debt; Sumber Pendanaan: SMMF) <span class="inline-block ml-2.5 font-bold">+</span></th>
+              <th class="w-[640px]">Insurance Refund Report Not Print (Product: Mobil; Report Type Outstanding; Insurance Vendor: ASURANSI MPM; Insurance Vehicle Type: MOBIL NIAGA BARU; Kolom: Insurance Premi Debt; Sumber Pendanaan: SMMF)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="reconcile-input-row">
+              <td><input type="text" class="amount-input coa-total" value="0.00" readonly title="Otomatis terhitung dari Report Print + Report Not Print" /></td>
+              <td><input type="text" class="amount-input val-print" value="0.00" aria-label="Report Print Blok 6" /></td>
+              <td><input type="text" class="amount-input val-not-print" value="0.00" aria-label="Report Not Print Blok 6" /></td>
+            </tr>
+          </tbody>
+        </table>
+
+      </div>
+    </div>
+
+    <!-- Panel Referensi & Tombol Utilitas -->
+    <section class="mt-5 border border-[#cfd6de] bg-[#f6f8fa] p-3 rounded">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
+        <h2 class="font-bold text-[11px] text-[#1e272d]">
+          Referensi Mapping Sheet MPM (Jurnal COA.xlsx) &amp; Simulasi Rumus (= Report Print + Report Not Print)
+        </h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" class="btn-mufins" onclick="resetValues()">Reset 0.00</button>
+          <button type="button" class="btn-mufins" onclick="copyPatternHtml()">Copy Snippet HTML Pola MPM</button>
+          <button type="button" class="btn-mufins font-bold" onclick="downloadHtmlFile()">Download File HTML</button>
+        </div>
+      </div>
+
+      <!-- Notifikasi Inline Pengganti alert() -->
+      <div id="status-banner" class="hidden mb-2.5 px-3 py-1.5 rounded bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-bold">
+        Pesan status
+      </div>
+
+      <!-- Tabel Referensi Ringkas Sheet MPM -->
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse bg-white text-[11px] border border-[#d0d7de]">
+          <thead>
+            <tr class="bg-[#1e272d] text-white text-left">
+              <th class="p-1.5 border border-[#444d56]">No</th>
+              <th class="p-1.5 border border-[#444d56]">Header Pola di Bank Giro Reconcile</th>
+              <th class="p-1.5 border border-[#444d56]">COA Code (Other Payable)</th>
+              <th class="p-1.5 border border-[#444d56]">COA Name (Sheet MPM)</th>
+              <th class="p-1.5 border border-[#444d56]">Kategori Excel</th>
+              <th class="p-1.5 border border-[#444d56]">Product</th>
+              <th class="p-1.5 border border-[#444d56]">Insurance Vehicle Type</th>
+              <th class="p-1.5 border border-[#444d56]">Pasangan Akun CF Income (Sheet MPM)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="hover:bg-blue-50">
+              <td class="p-1.5 border border-[#d0d7de]">1</td>
+              <td class="p-1.5 border border-[#d0d7de]">Premi Asuransi CF MPM (Mobil)</td>
+              <td class="p-1.5 border border-[#d0d7de] font-mono">22340375</td>
+              <td class="p-1.5 border border-[#d0d7de]">Other Payable - Premi Asuransi MPM</td>
+              <td class="p-1.5 border border-[#d0d7de]">Mobil Muda</td>
+              <td class="p-1.5 border border-[#d0d7de]">Mobil</td>
+              <td class="p-1.5 border border-[#d0d7de]">MOBIL</td>
+              <td class="p-1.5 border border-[#d0d7de] font-mono">41110406 :: CF Income - Insurance MPM</td>
+            </tr>
+            <tr class="bg-[#f9fbfd] hover:bg-blue-50">
+              <td class="p-1.5 border border-[#d0d7de]">2</td>
+              <td class="p-1.5 border border-[#d0d7de]">Premi Asuransi CF MPM (Sale and Leaseback)</td>
+              <td class="p-1.5 border border-[#d0d7de] font-mono">22340129</td>
+              <td class="p-1.5 border border-[#d0d7de]">Other Payable - Premi Asuransi MPM (SLB)</td>
+              <td class="p-1.5 border border-[#d0d7de]">Mobil Muda SLB</td>
+              <td class="p-1.5 border border-[#d0d7de]">Sale and Leaseback</td>
+              <td class="p-1.5 border border-[#d0d7de]">SLB</td>
+              <td class="p-1.5 border border-[#d0d7de] font-mono">41110148 :: CF Income - Insurance MPM (SLB)</td>
+            </tr>
+            <tr class="hover:bg-blue-50">
+              <td class="p-1.5 border border-[#d0d7de]">3</td>
+              <td class="p-1.5 border border-[#d0d7de]">Premi Asuransi CF MPM (Mobil New Car)</td>
+              <td class="p-1.5 border border-[#d0d7de] font-mono">22340377</td>
+              <td class="p-1.5 border border-[#d0d7de]">Other Payable - Premi Asuransi New Car MPM</td>
+              <td class="p-1.5 border border-[#d0d7de]">Mobil Baru</td>
+              <td class="p-1.5 border border-[#d0d7de]">Mobil</td>
+              <td class="p-1.5 border border-[#d0d7de]">MOBIL BARU</td>
+              <td class="p-1.5 border border-[#d0d7de] font-mono">41110408 :: CF Income - Insurance New Car MPM</td>
+            </tr>
+            <tr class="bg-[#f9fbfd] hover:bg-blue-50">
+              <td class="p-1.5 border border-[#d0d7de]">4</td>
+              <td class="p-1.5 border border-[#d0d7de]">Premi Asuransi CF MPM Niaga (Mobil)</td>
+              <td class="p-1.5 border border-[#d0d7de] font-mono">22340376</td>
+              <td class="p-1.5 border border-[#d0d7de]">Other Payable - Premi Asuransi MPM (Niaga)</td>
+              <td class="p-1.5 border border-[#d0d7de]">Mobil Niaga Muda</td>
+              <td class="p-1.5 border border-[#d0d7de]">Mobil</td>
+              <td class="p-1.5 border border-[#d0d7de]">MOBIL NIAGA</td>
+              <td class="p-1.5 border border-[#d0d7de] font-mono">41110407 :: CF Income - Insurance MPM (Niaga)</td>
+            </tr>
+            <tr class="hover:bg-blue-50">
+              <td class="p-1.5 border border-[#d0d7de]">5</td>
+              <td class="p-1.5 border border-[#d0d7de]">Premi Asuransi CF MPM Niaga (Sale and Leaseback)</td>
+              <td class="p-1.5 border border-[#d0d7de] font-mono">22340131</td>
+              <td class="p-1.5 border border-[#d0d7de]">Other Payable - Premi Asuransi MPM (Niaga) - SLB</td>
+              <td class="p-1.5 border border-[#d0d7de]">Mobil Niaga Muda SLB</td>
+              <td class="p-1.5 border border-[#d0d7de]">Sale and Leaseback</td>
+              <td class="p-1.5 border border-[#d0d7de]">SLB NIAGA</td>
+              <td class="p-1.5 border border-[#d0d7de] font-mono">41110149 :: CF Income - Insurance MPM (Niaga) - SLB</td>
+            </tr>
+            <tr class="bg-[#f9fbfd] hover:bg-blue-50">
+              <td class="p-1.5 border border-[#d0d7de]">6</td>
+              <td class="p-1.5 border border-[#d0d7de]">Premi Asuransi CF MPM Niaga (Mobil New Car)</td>
+              <td class="p-1.5 border border-[#d0d7de] font-mono">22340378</td>
+              <td class="p-1.5 border border-[#d0d7de]">Other Payable - Premi Asuransi New Car MPM (Niaga)</td>
+              <td class="p-1.5 border border-[#d0d7de]">Mobil Niaga Baru</td>
+              <td class="p-1.5 border border-[#d0d7de]">Mobil</td>
+              <td class="p-1.5 border border-[#d0d7de]">MOBIL NIAGA BARU</td>
+              <td class="p-1.5 border border-[#d0d7de] font-mono">41110409 :: CF Income - Insurance New Car MPM (Niaga)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer CORE MUFINS II -->
+  <footer class="bg-[#283553] text-white text-[11px] px-4 py-1.5 mt-auto">
+    Version: 2.7.116.1
+  </footer>
+
+  <script>
+    // Menampilkan notifikasi status non-blocking
+    function showNotification(message) {
+      const banner = document.getElementById('status-banner');
+      banner.textContent = message;
+      banner.classList.remove('hidden');
+      clearTimeout(window._bannerTimer);
+      window._bannerTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3000);
+    }
+
+    // Mengubah string angka berformat koma menjadi float
+    function parseAmount(str) {
+      if (!str) return 0;
+      const cleaned = String(str).replace(/,/g, '').trim();
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? 0 : num;
+    }
+
+    // Memformat float ke format 2 desimal (contoh: 1,250,000.00)
+    function formatAmount(num) {
+      return num.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    // Inisialisasi kalkulasi otomatis untuk setiap blok pola MPM
+    document.querySelectorAll('.reconcile-block').forEach((table) => {
+      const totalInput = table.querySelector('.coa-total');
+      const printInput = table.querySelector('.val-print');
+      const notPrintInput = table.querySelector('.val-not-print');
+
+      function recalc() {
+        const valPrint = parseAmount(printInput.value);
+        const valNotPrint = parseAmount(notPrintInput.value);
+        totalInput.value = formatAmount(valPrint + valNotPrint);
+      }
+
+      [printInput, notPrintInput].forEach((inp) => {
+        inp.addEventListener('input', recalc);
+        inp.addEventListener('blur', function () {
+          this.value = formatAmount(parseAmount(this.value));
+          recalc();
+        });
+      });
+    });
+
+    // Mengembalikan semua input ke nilai awal 0.00
+    function resetValues() {
+      document.querySelectorAll('.amount-input').forEach((inp) => {
+        inp.value = '0.00';
+      });
+      showNotification('Semua nilai input telah di-reset ke 0.00.');
+    }
+
+    // Menyalin potongan kode HTML tabel pola MPM ke clipboard
+    function copyPatternHtml() {
+      const htmlSnippet = document.getElementById('mpm-pattern-container').innerHTML.trim();
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = htmlSnippet;
+      tempTextArea.style.position = 'fixed';
+      tempTextArea.style.left = '-9999px';
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      try {
+        document.execCommand('copy');
+        showNotification('Snippet HTML 6 blok pola Asuransi MPM berhasil disalin ke clipboard!');
+      } catch (err) {
+        showNotification('Gagal menyalin HTML secara otomatis. Silakan salin dari panel kode.');
+      }
+      document.body.removeChild(tempTextArea);
+    }
+
+    // Mengunduh file HTML utuh secara langsung
+    function downloadHtmlFile() {
+      const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'pola-jurnal-mpm.html';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showNotification('File pola-jurnal-mpm.html sedang diunduh.');
+    }
+  </script>
+</body>
+</html>

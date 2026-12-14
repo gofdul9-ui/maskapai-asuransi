@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MDP & CORE MUFINS II — Synchronized Insurance Vendor Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Base reset & typography */
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #f3f4f6;
+      overflow-x: hidden;
+    }
+
+    /* System 1: MDP Typography */
+    .mdp-font {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* System 2: CORE MUFINS II Classic Enterprise Styling */
+    .mufins-font {
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 11px;
+      color: #222222;
+    }
+
+    .mufins-navbar {
+      background: linear-gradient(180deg, #3a2a56 0%, #24183b 52%, #1b112e 100%);
+      border-top: 1px solid #523e75;
+      border-bottom: 1px solid #120b20;
+    }
+
+    .mufins-nav-item {
+      border-right: 1px solid #483668;
+      color: #ffffff;
+      font-size: 11px;
+      padding: 6px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .mufins-nav-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mufins-input {
+      border: 1px solid #999999;
+      background-color: #ffffff;
+      height: 20px;
+      padding: 1px 5px;
+      font-family: Tahoma, Verdana, sans-serif;
+      font-size: 11px;
+      color: #111111;
+      border-radius: 2px;
+      outline: none;
+    }
+    .mufins-input:focus {
+      border-color: #236cb2;
+      box-shadow: 0 0 0 1px rgba(35, 108, 178, 0.25);
+    }
+
+    .mufins-btn {
+      background: linear-gradient(180deg, #f9fafb 0%, #e5e7eb 50%, #d1d5db 100%);
+      border: 1px solid #7f8790;
+      border-radius: 3px;
+      padding: 2px 11px;
+      font-family: Tahoma, Verdana, sans-serif;
+      font-size: 11px;
+      font-weight: bold;
+      color: #111111;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 #ffffff;
+    }
+    .mufins-btn:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #eef2f6 50%, #dce2e8 100%);
+      border-color: #4b5563;
+    }
+    .mufins-btn:active {
+      background: #d1d5db;
+    }
+
+    .mufins-table-header {
+      background: linear-gradient(180deg, #333333 0%, #1c1c1c 50%, #111111 100%);
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 11px;
+    }
+
+    .mufins-row-odd {
+      background-color: #ffffff;
+    }
+    .mufins-row-even {
+      background-color: #f5edd6;
+    }
+    .mufins-row-odd:hover, .mufins-row-even:hover {
+      background-color: #e6f0fa;
+    }
+
+    /* Highlight animation for newly synced rows */
+    @keyframes syncPulse {
+      0% { background-color: #fef08a; }
+      50% { background-color: #fde047; }
+      100% { background-color: transparent; }
+    }
+    .sync-highlight {
+      animation: syncPulse 2.4s ease-out;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c1c7d0;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9aa2ae;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+  <!-- =========================================================
+       1. TOP SYSTEM SWITCHER BAR
+  ========================================================== -->
+  <header class="bg-slate-900 text-white px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 z-40 shrink-0 shadow-sm">
+    <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-1.5">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-xs font-semibold tracking-wide text-slate-200 hidden sm:inline">LIVE SYNC BRIDGE</span>
+      </div>
+      <div class="h-4 w-px bg-slate-700 hidden sm:block"></div>
+
+      <!-- Mode Switcher Tabs -->
+      <nav class="flex items-center bg-slate-800 p-0.5 rounded-lg border border-slate-700" role="tablist">
+        <button id="tab-mdp" onclick="switchView('mdp')" class="px-2.5 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 bg-rose-600 text-white shadow">
+          <span class="w-2 h-2 rounded-full bg-white"></span>
+          <span>MDP — Vehicle Insurance Vendor</span>
+        </button>
+
+        <button id="tab-mufins" onclick="switchView('mufins')" class="px-2.5 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
+          <span>CORE MUFINS II — Insurance Vendor</span>
+          <span id="mufins-badge" class="hidden px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-amber-400 text-slate-900">Updated</span>
+        </button>
+
+        <button id="tab-split" onclick="switchView('split')" class="px-2.5 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <line x1="12" y1="4" x2="12" y2="20"></line>
+          </svg>
+          <span>Split View (Live Sync)</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span id="sync-counter" class="text-[11px] text-slate-400 hidden md:inline">Synced Records: 3 | MUFINS Total: 10</span>
+      <button onclick="openResetModal()" class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition flex items-center gap-1">
+        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>Reset Data</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN WORKSPACE CONTAINER (MDP / MUFINS / SPLIT)
+  ========================================================== -->
+  <main id="workspace" class="flex-1 flex overflow-hidden relative">
+
+    <!-- =======================================================
+         SYSTEM 1: MDP (MASTER DATA PROGRAM)
+    ======================================================== -->
+    <section id="panel-mdp" class="mdp-font flex-1 flex bg-white overflow-hidden min-w-0">
+      <!-- Left Sidebar (230px, collapsible on mobile/desktop) -->
+      <aside id="mdp-sidebar" class="w-[230px] shrink-0 bg-white border-r border-gray-200 flex flex-col justify-between overflow-y-auto select-none transition-all duration-200">
+        <div>
+          <!-- Top Brand Logo -->
+          <div class="px-4 py-4 flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-lg bg-[#d92d3a] flex items-center justify-center shrink-0 shadow-sm">
+              <span class="text-white font-extrabold text-lg tracking-tighter leading-none">MD</span>
+            </div>
+            <div class="leading-tight">
+              <div class="text-[12px] font-medium text-gray-600">master data</div>
+              <div class="text-[16px] font-bold text-gray-900 -mt-0.5">program</div>
+            </div>
+          </div>
+
+          <!-- Sidebar Navigation -->
+          <nav class="px-2.5 pb-6 space-y-1 text-[13px] text-gray-600">
+            <!-- Dashboard -->
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-gray-50 cursor-pointer">
+              <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M4 15l4-4 4 3 6-7" />
+              </svg>
+              <span>Dashboard</span>
+            </div>
+
+            <!-- Master Data (Expanded, soft pink highlight) -->
+            <div>
+              <div class="flex items-center justify-between px-3 py-2 rounded-md bg-[#fde8e8] text-[#c81e1e] font-medium cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <svg class="w-4 h-4 text-[#c81e1e]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+                    <circle cx="12" cy="10" r="3"></circle>
+                    <path d="M7 18c1.5-2 8.5-2 10 0"></path>
+                  </svg>
+                  <span>Master Data</span>
+                </div>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+                </svg>
+              </div>
+
+              <!-- Master Data Submenu -->
+              <div class="mt-1 pl-4 pr-1 space-y-0.5 text-[13px] text-gray-600">
+                <div class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-gray-50 cursor-pointer">
+                  <span>Area</span>
+                  <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-gray-50 cursor-pointer">
+                  <span>Vehicle</span>
+                  <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-gray-50 cursor-pointer">
+                  <span>Asset</span>
+                  <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-gray-50 cursor-pointer">
+                  <span>Location</span>
+                  <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </div>
+                <div class="px-3 py-2 rounded-md hover:bg-gray-50 cursor-pointer">Plate Code</div>
+                <div class="px-3 py-2 rounded-md hover:bg-gray-50 cursor-pointer">Application Source</div>
+
+                <!-- Insurance Sub-group -->
+                <div class="pt-0.5">
+                  <div class="flex items-center justify-between px-3 py-2 rounded-md bg-[#fde8e8] text-[#c81e1e] font-medium cursor-pointer">
+                    <span>Insurance</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                  <div class="mt-1 space-y-1">
+                    <div class="px-3 py-2 rounded-md bg-[#d92d3a] text-white font-semibold leading-snug shadow-xs cursor-pointer">
+                      Vehicle Insurance Vendor
+                    </div>
+                    <div class="px-3 py-2 rounded-md text-gray-600 hover:bg-gray-50 leading-snug cursor-pointer">
+                      Life Insurance Vendor
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dealer -->
+            <div class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-gray-50 cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l1-4h16l1 4M4 9v10h16V9M9 19v-6h6v6" />
+                </svg>
+                <span>Dealer</span>
+              </div>
+              <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+
+            <!-- Kategori Agent/Dealer -->
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-gray-50 cursor-pointer leading-snug">
+              <svg class="w-4 h-4 text-gray-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="9" cy="7" r="3"></circle>
+                <path d="M3 19c0-3 3-5 6-5s6 2 6 5"></path>
+                <path d="M16 11l2 2 4-4"></path>
+              </svg>
+              <span>Kategori Agent/Dealer</span>
+            </div>
+
+            <!-- Setting Rate -->
+            <div>
+              <div class="flex items-center justify-between px-3 py-2 rounded-md bg-[#fde8e8] text-[#c81e1e] font-medium cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <svg class="w-4 h-4 text-[#c81e1e]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M3 11l8.586-8.586a2 2 0 012.828 0L21 9l-9 9-9-7z" />
+                  </svg>
+                  <span>Setting Rate</span>
+                </div>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+              <div class="mt-1 pl-7 pr-2 space-y-1 text-[12.5px] text-gray-600">
+                <div class="py-1.5 hover:text-gray-900 cursor-pointer leading-snug">Master Data Package</div>
+                <div class="py-1.5 hover:text-gray-900 cursor-pointer">Additional Reward</div>
+                <div class="py-1.5 hover:text-gray-900 cursor-pointer">Minimal DP</div>
+                <div class="py-1.5 hover:text-gray-900 cursor-pointer leading-snug">Additional Minimal DP</div>
+                <div class="py-1.5 hover:text-gray-900 cursor-pointer">Additional MRP</div>
+                <div class="py-1.5 hover:text-gray-900 cursor-pointer">Vehicle Insurance</div>
+              </div>
+            </div>
+
+            <!-- RO Retention -->
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-md hover:bg-gray-50 cursor-pointer">
+              <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5 15a7 7 0 0012 3M19 9A7 7 0 007 6" />
+              </svg>
+              <span>RO Retention</span>
+            </div>
+
+            <!-- User Role Management -->
+            <div class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-gray-50 cursor-pointer leading-snug">
+              <div class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-gray-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                  <circle cx="9" cy="6" r="2" fill="white"></circle>
+                  <circle cx="15" cy="12" r="2" fill="white"></circle>
+                  <circle cx="9" cy="18" r="2" fill="white"></circle>
+                </svg>
+                <span>User Role Management</span>
+              </div>
+              <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+
+            <!-- Deviasi Pricing -->
+            <div class="flex items-center justify-between px-3 py-2 rounded-md hover:bg-gray-50 cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M3 11l8.586-8.586a2 2 0 012.828 0L21 9l-9 9-9-7z" />
+                </svg>
+                <span>Deviasi Pricing</span>
+              </div>
+              <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Right Area of MDP -->
+      <div class="flex-1 flex flex-col bg-[#fcfcfd] min-w-0 overflow-hidden">
+        <!-- MDP Top Header Bar -->
+        <div class="h-14 bg-white border-b border-gray-200 px-5 flex items-center justify-between shrink-0">
+          <button onclick="toggleMdpSidebar()" title="Toggle Sidebar" class="p-1.5 rounded-md text-slate-600 hover:bg-gray-100 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <line x1="9" y1="4" x2="9" y2="20"></line>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l-2 2 2 2" />
+            </svg>
+          </button>
+
+          <!-- User Profile Right -->
+          <div class="flex items-center gap-2.5 cursor-pointer">
+            <div class="w-8 h-8 rounded-full bg-[#d92d3a] text-white flex items-center justify-center shadow-xs">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+              </svg>
+            </div>
+            <div class="leading-tight text-left">
+              <div class="text-[13px] font-semibold text-gray-800">Multifinance</div>
+              <div class="text-[11px] text-gray-500">Super Admin</div>
+            </div>
+            <svg class="w-4 h-4 text-gray-500 ml-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- MDP Main Scrollable Content -->
+        <div class="flex-1 overflow-y-auto p-5 md:p-7">
+          <h1 class="text-[20px] font-bold text-gray-900 mb-5">Vehicle Insurance Vendor</h1>
+
+          <!-- Search & Add Row -->
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="relative flex-1">
+              <input
+                id="mdp-search-input"
+                type="text"
+                oninput="renderMdpTable()"
+                placeholder="Enter to search"
+                class="w-full h-9 px-3.5 text-[13px] bg-white border border-gray-200 rounded-md text-gray-700 placeholder-gray-400 focus:outline-none focus:border-[#d92d3a] focus:ring-1 focus:ring-[#d92d3a]"
+              />
+            </div>
+            <button
+              onclick="openMdpModal('add')"
+              class="h-9 px-4 bg-[#d92d3a] hover:bg-[#be1e2b] text-white text-[13px] font-medium rounded-md shadow-xs transition cursor-pointer shrink-0"
+            >
+              Add
+            </button>
+          </div>
+
+          <!-- Table Card -->
+          <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-gray-100 text-[13px] font-semibold text-gray-900">
+                    <th class="py-3.5 px-5 w-24">ID</th>
+                    <th class="py-3.5 px-4">Vehicle Insurance Vendor</th>
+                    <th class="py-3.5 px-6 w-28 text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="mdp-table-body" class="divide-y divide-gray-50 text-[13px] text-gray-800">
+                  <!-- Rendered dynamically by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Card Footer Pagination -->
+            <div class="px-5 py-3.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3 text-[13px] text-gray-500">
+              <div id="mdp-showing-text">Data showing 1 to 3 of 3 entries</div>
+              <div class="flex items-center gap-1">
+                <button onclick="changeMdpPage(-1)" class="w-7 h-7 flex items-center justify-center rounded border border-gray-200 bg-gray-50 text-gray-400 hover:bg-gray-100">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <span id="mdp-page-num" class="w-7 h-7 flex items-center justify-center rounded bg-[#d92d3a] text-white font-medium text-xs">1</span>
+                <button onclick="changeMdpPage(1)" class="w-7 h-7 flex items-center justify-center rounded border border-gray-200 bg-gray-50 text-gray-400 hover:bg-gray-100">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Split Divider -->
+    <div id="split-divider" class="hidden w-1.5 bg-slate-800 hover:bg-rose-600 transition-colors shrink-0"></div>
+
+    <!-- =======================================================
+         SYSTEM 2: CORE MUFINS II (INSURANCE VENDOR)
+    ======================================================== -->
+    <section id="panel-mufins" class="mufins-font hidden flex-1 flex-col bg-white overflow-hidden min-w-0">
+      <!-- Top White Brand & Session Header -->
+      <div class="bg-white px-3 py-1.5 flex items-center justify-between border-b border-gray-300 shrink-0">
+        <!-- Left Logo: multifinance sinarmas -->
+        <div class="flex items-center gap-2">
+          <!-- Sinarmas Red Swirl SVG -->
+          <svg class="w-8 h-8 shrink-0" viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="18" fill="#d9272e"/>
+            <path d="M12 16c2-5 12-6 15-1 2 4-4 6-9 5-5-1-8 2-6 6 2 4 12 4 15-1" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+          <div class="leading-none">
+            <div class="text-[11px] font-bold text-[#444444] tracking-tight">multifinance</div>
+            <div class="text-[20px] font-extrabold text-[#333333] tracking-tight -mt-0.5">sinarmas</div>
+          </div>
+        </div>
+
+        <!-- Right Session Info & Logout -->
+        <div class="flex items-center gap-2.5">
+          <div class="text-right leading-tight">
+            <div class="text-[15px] font-bold text-[#111111] tracking-wide">CORE MUFINS II</div>
+            <div class="text-[11px] text-[#222222]">Start Of Day : <b>30 October 2026</b></div>
+            <div class="text-[11px] text-[#222222]">Selamat Datang <b>admin</b></div>
+          </div>
+          <div class="flex flex-col items-center cursor-pointer group" title="Logout">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-b from-[#e05353] to-[#b51d1d] border border-[#8e1515] flex items-center justify-center shadow-xs group-hover:brightness-110">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v9m5.657-5.657a8 8 0 11-11.314 0" />
+              </svg>
+            </div>
+            <span class="text-[10px] text-[#333333] mt-0.5">Logout</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dark Purple/Navy Menu Bar -->
+      <div class="mufins-navbar flex items-center overflow-x-auto shrink-0">
+        <div class="mufins-nav-item">Home</div>
+        <div class="mufins-nav-item"><span>Admin</span><span class="text-[9px] text-purple-300">▼</span></div>
+        <div class="mufins-nav-item"><span>Accounting</span><span class="text-[9px] text-purple-300">▼</span></div>
+        <div class="mufins-nav-item"><span>CIF</span><span class="text-[9px] text-purple-300">▼</span></div>
+        <div class="mufins-nav-item"><span>Product</span><span class="text-[9px] text-purple-300">▼</span></div>
+        <div class="mufins-nav-item"><span>Workflow</span><span class="text-[9px] text-purple-300">▼</span></div>
+        <div class="mufins-nav-item"><span>CF</span><span class="text-[9px] text-purple-300">▼</span></div>
+        <div class="mufins-nav-item"><span>Application Online</span><span class="text-[9px] text-purple-300">▼</span></div>
+      </div>
+
+      <!-- Light Blue-Gray Subheader Strip -->
+      <div class="h-6 bg-[#e6edf5] border-b border-[#d0dae5] shrink-0"></div>
+
+      <!-- MUFINS Main Scrollable Workspace -->
+      <div class="flex-1 overflow-y-auto bg-gradient-to-b from-[#ffffff] via-[#ffffff] to-[#e9eef5] px-4 py-4">
+        <!-- Page Heading -->
+        <h2 class="text-[16px] font-bold text-[#236cb2] mb-4">Insurance Vendor</h2>
+
+        <!-- Search Filter Box -->
+        <div class="bg-white border border-[#9aa0a6] rounded-[10px] p-4 max-w-[780px] mb-4 shadow-[0_1px_1px_rgba(0,0,0,0.03)]">
+          <form id="mufins-search-form" onsubmit="handleMufinsSearch(event)" class="space-y-1.5">
+            <div class="flex items-center">
+              <label class="w-36 text-[#222222]">Name</label>
+              <span class="w-4 text-center">:</span>
+              <input id="mf-filter-name" type="text" class="mufins-input w-44" />
+            </div>
+            <div class="flex items-center">
+              <label class="w-36 text-[#222222]">Address 1</label>
+              <span class="w-4 text-center">:</span>
+              <input id="mf-filter-addr1" type="text" class="mufins-input w-44" />
+            </div>
+            <div class="flex items-center">
+              <label class="w-36 text-[#222222]">Address 2</label>
+              <span class="w-4 text-center">:</span>
+              <input id="mf-filter-addr2" type="text" class="mufins-input w-44" />
+            </div>
+            <div class="flex items-center">
+              <label class="w-36 text-[#222222]">City</label>
+              <span class="w-4 text-center">:</span>
+              <input id="mf-filter-city" type="text" class="mufins-input w-44" />
+            </div>
+            <div class="flex items-center">
+              <label class="w-36 text-[#222222]">Postal code</label>
+              <span class="w-4 text-center">:</span>
+              <input id="mf-filter-postal" type="text" class="mufins-input w-44" />
+            </div>
+            <div class="flex items-center">
+              <label class="w-36 text-[#222222]">Telephone</label>
+              <span class="w-4 text-center">:</span>
+              <input id="mf-filter-tel" type="text" class="mufins-input w-44" />
+            </div>
+            <div class="flex items-center">
+              <label class="w-36 text-[#222222]">Fax</label>
+              <span class="w-4 text-center">:</span>
+              <input id="mf-filter-fax" type="text" class="mufins-input w-44" />
+            </div>
+            <div class="flex items-center">
+              <label class="w-36 text-[#222222]">Email</label>
+              <span class="w-4 text-center">:</span>
+              <input id="mf-filter-email" type="text" class="mufins-input w-44" />
+            </div>
+            <div class="flex items-center">
+              <label class="w-36 text-[#222222]">Active</label>
+              <span class="w-4 text-center">:</span>
+              <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+                <input id="mf-filter-active" type="checkbox" class="rounded-xs border-gray-400" />
+                <span>Yes</span>
+              </label>
+            </div>
+            <div class="flex items-center flex-wrap gap-y-1">
+              <label class="w-36 text-[#222222]">Note</label>
+              <span class="w-4 text-center">:</span>
+              <input id="mf-filter-note" type="text" class="mufins-input w-44 mr-1.5" />
+              <button type="submit" class="mufins-btn">Search</button>
+              <button type="button" onclick="resetMufinsSearch()" class="mufins-btn ml-1 font-normal">Clear</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Results Container Box -->
+        <div class="bg-[#eff2f6] border border-[#9aa0a6] rounded-[10px] p-3.5 max-w-[830px]">
+          <!-- Top Pagination Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-[11px] text-[#222222]">
+            <div>Page <b>1</b> of 1 pages.</div>
+            <div class="flex items-center gap-1">
+              <span>Goto page :</span>
+              <input type="text" value="" class="mufins-input w-11 text-center" />
+            </div>
+            <div class="text-[#333333]">
+              <span class="cursor-pointer hover:underline">first</span> |
+              <span class="cursor-pointer hover:underline">prev</span> |
+              <b>1</b> |
+              <span class="cursor-pointer hover:underline">next</span> |
+              <span class="cursor-pointer hover:underline">last</span>
+            </div>
+          </div>
+
+          <!-- Results Data Table -->
+          <div class="overflow-x-auto rounded-t-[6px] rounded-b-[6px] border border-[#333333]">
+            <table class="w-full border-collapse text-left text-[11px]">
+              <thead>
+                <tr class="mufins-table-header">
+                  <th class="py-2 px-2.5 border-r border-[#444444] text-center w-12 whitespace-nowrap">ID</th>
+                  <th class="py-2 px-2.5 border-r border-[#444444] text-center whitespace-nowrap">Name</th>
+                  <th class="py-2 px-2.5 border-r border-[#444444] text-center whitespace-nowrap">Address 1</th>
+                  <th class="py-2 px-2.5 border-r border-[#444444] text-center whitespace-nowrap">Address 2</th>
+                  <th class="py-2 px-2.5 border-r border-[#444444] text-center whitespace-nowrap">City</th>
+                  <th class="py-2 px-2.5 border-r border-[#444444] text-center whitespace-nowrap">Postal code</th>
+                  <th class="py-2 px-2.5 border-r border-[#444444] text-center whitespace-nowrap">Telephone</th>
+                  <th class="py-2 px-2.5 border-r border-[#444444] text-center whitespace-nowrap">Fax</th>
+                  <th class="py-2 px-2.5 border-r border-[#444444] text-center whitespace-nowrap">Email</th>
+                  <th class="py-2 px-2.5 border-r border-[#444444] text-center whitespace-nowrap">Active</th>
+                  <th class="py-2 px-2.5 border-r border-[#444444] text-center whitespace-nowrap">Note</th>
+                  <th class="py-2 px-2.5 text-center w-16"></th>
+                </tr>
+              </thead>
+              <tbody id="mufins-table-body">
+                <!-- Rendered dynamically by JS -->
+              </tbody>
+              <tfoot>
+                <tr class="mufins-table-header h-3">
+                  <td colspan="12"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Bottom Pagination Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-[11px] text-[#222222]">
+            <div>Page <b>1</b> of 1 pages.</div>
+            <div class="flex items-center gap-1">
+              <span>Goto page :</span>
+              <input type="text" value="" class="mufins-input w-11 text-center" />
+            </div>
+            <div class="text-[#333333]">
+              <span class="cursor-pointer hover:underline">first</span> |
+              <span class="cursor-pointer hover:underline">prev</span> |
+              <b>1</b> |
+              <span class="cursor-pointer hover:underline">next</span> |
+              <span class="cursor-pointer hover:underline">last</span>
+            </div>
+          </div>
+
+          <!-- Centered "New" Button -->
+          <div class="mt-4 mb-1 flex justify-center">
+            <button onclick="openMufinsFormModal('add')" class="mufins-btn px-4 py-0.5">New</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dark Indigo Version Footer -->
+      <footer class="bg-[#26244b] text-white px-7 py-2.5 text-[12px] font-serif shrink-0">
+        Version: 2.7.116.1
+      </footer>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       MODAL 1: MDP ADD / EDIT VEHICLE INSURANCE VENDOR
+       (Exact design matching mdp asuransi 2.jpg)
+  ========================================================== -->
+  <div id="mdp-modal-backdrop" class="mdp-font hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-[480px] p-6 animate-fadeIn">
+      <h3 id="mdp-modal-title" class="text-[17px] font-bold text-gray-900 mb-5">Add Vehicle Insurance Vendor</h3>
+      <form onsubmit="saveMdpVendor(event)">
+        <input type="hidden" id="mdp-edit-uid" />
+        <div class="mb-4">
+          <label for="mdp-vendor-id-input" class="block text-[13px] font-medium text-gray-800 mb-1.5">
+            ID
+          </label>
+          <input
+            id="mdp-vendor-id-input"
+            type="text"
+            readonly
+            class="w-full h-10 px-3.5 text-[13px] border border-gray-200 rounded-md bg-gray-50 text-gray-600 font-semibold cursor-not-allowed focus:outline-none"
+          />
+        </div>
+        <div class="mb-6">
+          <label for="mdp-vendor-name-input" class="block text-[13px] font-medium text-gray-800 mb-1.5">
+            Name<span class="text-[#d92d3a] ml-0.5">*</span>
+          </label>
+          <input
+            id="mdp-vendor-name-input"
+            type="text"
+            required
+            placeholder="Vehicle Insurance Vendor Name"
+            class="w-full h-10 px-3.5 text-[13px] border border-gray-200 rounded-md text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#d92d3a] focus:ring-1 focus:ring-[#d92d3a]"
+          />
+          <p class="mt-2 text-[11px] text-gray-500 flex items-center gap-1.5">
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span>Perubahan otomatis disinkronkan ke <b>CORE MUFINS II — Insurance Vendor</b>.</span>
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            onclick="closeMdpModal()"
+            class="h-9 px-5 rounded-md bg-[#fde8e8] hover:bg-[#fbd5d5] text-[#d92d3a] text-[13px] font-medium transition cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="h-9 px-6 rounded-md bg-[#d92d3a] hover:bg-[#be1e2b] text-white text-[13px] font-medium shadow-xs transition cursor-pointer"
+          >
+            Save
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: MDP DELETE CONFIRMATION
+  ========================================================== -->
+  <div id="mdp-delete-backdrop" class="mdp-font hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-[420px] p-6">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-[#d92d3a] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-[16px] font-bold text-gray-900">Delete Vehicle Insurance Vendor</h3>
+          <p class="text-[12px] text-gray-500">Tindakan ini juga akan menghapus data di CORE MUFINS II.</p>
+        </div>
+      </div>
+
+      <p class="text-[13px] text-gray-700 bg-gray-50 border border-gray-200 rounded-md p-3 mb-5">
+        Apakah Anda yakin ingin menghapus <b id="delete-vendor-label" class="text-gray-900"></b> dari MDP dan CORE MUFINS II?
+      </p>
+
+      <div class="flex items-center justify-end gap-2.5">
+        <button onclick="closeDeleteModal()" class="h-9 px-4 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-700 text-[13px] font-medium cursor-pointer">
+          Cancel
+        </button>
+        <button onclick="confirmDeleteVendor()" class="h-9 px-5 rounded-md bg-[#d92d3a] hover:bg-[#be1e2b] text-white text-[13px] font-medium cursor-pointer">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: CORE MUFINS II ADD / EDIT / DETAIL MODAL
+  ========================================================== -->
+  <div id="mufins-modal-backdrop" class="mufins-font hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#f4f6f9] border-2 border-[#26244b] rounded-lg shadow-2xl w-full max-w-[520px] overflow-hidden">
+      <!-- MUFINS Modal Header -->
+      <div class="mufins-navbar px-3.5 py-2 flex items-center justify-between text-white">
+        <span id="mufins-modal-title" class="font-bold text-[12px]">Insurance Vendor — Edit</span>
+        <button onclick="closeMufinsModal()" class="text-white hover:text-rose-300 font-bold text-xs cursor-pointer">✕</button>
+      </div>
+
+      <form id="mufins-record-form" onsubmit="saveMufinsVendor(event)" class="p-4 bg-white space-y-2">
+        <input type="hidden" id="mf-edit-uid" />
+        <input type="hidden" id="mf-modal-mode" />
+
+        <div class="flex items-center">
+          <label class="w-36 font-bold text-[#222222]">ID</label>
+          <span class="w-4 text-center">:</span>
+          <input id="mf-form-id" type="text" readonly class="mufins-input w-24 bg-gray-100 text-gray-700 font-bold cursor-not-allowed" />
+        </div>
+        <div class="flex items-center">
+          <label class="w-36 font-bold text-[#222222]">Name <span class="text-red-600">*</span></label>
+          <span class="w-4 text-center">:</span>
+          <input id="mf-form-name" type="text" required class="mufins-input flex-1" />
+        </div>
+        <div class="flex items-center">
+          <label class="w-36 text-[#222222]">Address 1</label>
+          <span class="w-4 text-center">:</span>
+          <input id="mf-form-addr1" type="text" class="mufins-input flex-1" />
+        </div>
+        <div class="flex items-center">
+          <label class="w-36 text-[#222222]">Address 2</label>
+          <span class="w-4 text-center">:</span>
+          <input id="mf-form-addr2" type="text" class="mufins-input flex-1" />
+        </div>
+        <div class="flex items-center">
+          <label class="w-36 text-[#222222]">City</label>
+          <span class="w-4 text-center">:</span>
+          <input id="mf-form-city" type="text" class="mufins-input flex-1" />
+        </div>
+        <div class="flex items-center">
+          <label class="w-36 text-[#222222]">Postal code</label>
+          <span class="w-4 text-center">:</span>
+          <input id="mf-form-postal" type="text" class="mufins-input flex-1" />
+        </div>
+        <div class="flex items-center">
+          <label class="w-36 text-[#222222]">Telephone</label>
+          <span class="w-4 text-center">:</span>
+          <input id="mf-form-tel" type="text" class="mufins-input flex-1" />
+        </div>
+        <div class="flex items-center">
+          <label class="w-36 text-[#222222]">Fax</label>
+          <span class="w-4 text-center">:</span>
+          <input id="mf-form-fax" type="text" class="mufins-input flex-1" />
+        </div>
+        <div class="flex items-center">
+          <label class="w-36 text-[#222222]">Email</label>
+          <span class="w-4 text-center">:</span>
+          <input id="mf-form-email" type="text" class="mufins-input flex-1" />
+        </div>
+        <div class="flex items-center">
+          <label class="w-36 text-[#222222]">Active</label>
+          <span class="w-4 text-center">:</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="mf-form-active" type="checkbox" checked />
+            <span>Yes</span>
+          </label>
+        </div>
+        <div class="flex items-center">
+          <label class="w-36 text-[#222222]">Note</label>
+          <span class="w-4 text-center">:</span>
+          <input id="mf-form-note" type="text" class="mufins-input flex-1" />
+        </div>
+
+        <!-- Sync option checkbox -->
+        <div id="mf-sync-row" class="pt-2 border-t border-gray-200 flex items-center justify-between">
+          <label class="inline-flex items-center gap-1.5 text-[#236cb2] font-bold cursor-pointer">
+            <input id="mf-form-sync-mdp" type="checkbox" checked />
+            <span>Sync ke MDP Vehicle Insurance Vendor</span>
+          </label>
+          <span id="mf-linked-badge" class="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Linked to MDP</span>
+        </div>
+
+        <!-- Action Buttons -->
+        <div id="mf-modal-actions" class="pt-3 flex items-center justify-between">
+          <div>
+            <button type="button" id="mf-delete-btn" onclick="deleteFromMufinsModal()" class="mufins-btn text-red-700 border-red-400">Delete</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="submit" id="mf-save-btn" class="mufins-btn">Save</button>
+            <button type="button" onclick="closeMufinsModal()" class="mufins-btn">Cancel</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: RESET CONFIRMATION MODAL
+  ========================================================== -->
+  <div id="reset-modal-backdrop" class="mdp-font hidden fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-[400px] p-5">
+      <h3 class="text-[16px] font-bold text-gray-900 mb-2">Reset Data Awal?</h3>
+      <p class="text-[13px] text-gray-600 mb-5">
+        Seluruh data pada <b>MDP</b> dan <b>CORE MUFINS II</b> akan dikembalikan ke kondisi awal sesuai tangkapan layar (3 entri di MDP & 10 entri di CORE MUFINS II).
+      </p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeResetModal()" class="h-9 px-4 rounded-md bg-gray-100 hover:bg-gray-200 text-gray-700 text-[13px] font-medium cursor-pointer">Batal</button>
+        <button onclick="confirmResetData()" class="h-9 px-4 rounded-md bg-[#d92d3a] hover:bg-[#be1e2b] text-white text-[13px] font-medium cursor-pointer">Reset Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOAST NOTIFICATION CONTAINER
+  ========================================================== -->
+  <div id="toast-container" class="mdp-font fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =========================================================
+       APPLICATION STATE & REAL-TIME SYNC LOGIC
+  ========================================================== -->
+  <script>
+    const STORAGE_KEY = 'mdp_mufins_synchronized_vendors_v2';
+
+    // Default initial dataset with unified canonical IDs shared between MDP & CORE MUFINS II
+    function getInitialVendors() {
+      return [
+        {
+          uid: 'v-1',
+          id: 1,
+          inMdp: false,
+          mdpOrder: null,
+          mdpName: '',
+          mufinsName: 'LG INSURANCE',
+          address1: '',
+          address2: '',
+          city: '',
+          postalCode: '',
+          telephone: '',
+          fax: '',
+          email: '',
+          active: true,
+          note: ''
+        },
+        {
+          uid: 'v-2',
+          id: 2,
+          inMdp: true,
+          mdpOrder: 3, // Appears 3rd in MDP (IDs: 8, 9, 2)
+          mdpName: 'Asuransi Sinarmas',
+          mufinsName: 'ASURANSI SINAR MAS',
+          address1: 'JL. FACHRUDDIN NO.18',
+          address2: 'JAKARTA 10250',
+          city: 'JAKARTA',
+          postalCode: '',
+          telephone: '',
+          fax: '',
+          email: '',
+          active: true,
+          note: ''
+        },
+        {
+          uid: 'v-3',
+          id: 3,
+          inMdp: false,
+          mdpOrder: null,
+          mdpName: '',
+          mufinsName: 'SUMITOMO',
+          address1: '',
+          address2: '',
+          city: '',
+          postalCode: '',
+          telephone: '',
+          fax: '',
+          email: '',
+          active: false,
+          note: ''
+        },
+        {
+          uid: 'v-4',
+          id: 4,
+          inMdp: false,
+          mdpOrder: null,
+          mdpName: '',
+          mufinsName: 'ALLIANZ',
+          address1: '',
+          address2: '',
+          city: '',
+          postalCode: '',
+          telephone: '',
+          fax: '',
+          email: '',
+          active: false,
+          note: ''
+        },
+        {
+          uid: 'v-5',
+          id: 5,
+          inMdp: false,
+          mdpOrder: null,
+          mdpName: '',
+          mufinsName: 'COVER SENDIRI',
+          address1: '',
+          address2: '',
+          city: '',
+          postalCode: '',
+          telephone: '',
+          fax: '',
+          email: '',
+          active: true,
+          note: ''
+        },
+        {
+          uid: 'v-6',
+          id: 6,
+          inMdp: false,
+          mdpOrder: null,
+          mdpName: '',
+          mufinsName: 'LAINNYA',
+          address1: '',
+          address2: '',
+          city: '',
+          postalCode: '',
+          telephone: '',
+          fax: '',
+          email: '',
+          active: true,
+          note: ''
+        },
+        {
+          uid: 'v-7',
+          id: 7,
+          inMdp: false,
+          mdpOrder: null,
+          mdpName: '',
+          mufinsName: 'JASINDO',
+          address1: '',
+          address2: '',
+          city: 'na',
+          postalCode: 'na',
+          telephone: 'na',
+          fax: 'na',
+          email: 'na',
+          active: true,
+          note: ''
+        },
+        {
+          uid: 'v-8',
+          id: 10,
+          inMdp: false,
+          mdpOrder: null,
+          mdpName: '',
+          mufinsName: 'Asuransi Mobil Tua',
+          address1: '',
+          address2: '',
+          city: 'na',
+          postalCode: 'na',
+          telephone: 'na',
+          fax: 'na',
+          email: 'na',
+          active: true,
+          note: ''
+        },
+        {
+          uid: 'v-9',
+          id: 9,
+          inMdp: true,
+          mdpOrder: 2, // Appears 2nd in MDP
+          mdpName: 'Asuransi Umum Mega',
+          mufinsName: 'ASURANSI UMUM MEGA',
+          address1: '',
+          address2: '',
+          city: '',
+          postalCode: '',
+          telephone: '',
+          fax: '',
+          email: '',
+          active: true,
+          note: ''
+        },
+        {
+          uid: 'v-10',
+          id: 8,
+          inMdp: true,
+          mdpOrder: 1, // Appears 1st in MDP
+          mdpName: 'Asuransi MPM',
+          mufinsName: 'Asuransi MPM',
+          address1: '',
+          address2: '',
+          city: 'test',
+          postalCode: 'test',
+          telephone: '123456789',
+          fax: '123',
+          email: 'test@test.com',
+          active: true,
+          note: ''
+        }
+      ];
+    }
+
+    let vendors = [];
+    let currentView = 'mdp';
+    let lastHighlightedUid = null;
+    let pendingDeleteUid = null;
+    let pendingDeleteSource = 'mdp';
+    let mufinsActiveFilters = {
+      name: '',
+      address1: '',
+      address2: '',
+      city: '',
+      postalCode: '',
+      telephone: '',
+      fax: '',
+      email: '',
+      activeOnly: false,
+      note: ''
+    };
+
+    // Load or initialize state
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            vendors = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Storage read fallback:', e);
+      }
+      vendors = getInitialVendors();
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(vendors));
+      } catch (e) {
+        console.warn('Storage write fallback:', e);
+      }
+      updateSyncCounter();
+    }
+
+    function updateSyncCounter() {
+      const mdpCount = vendors.filter(v => v.inMdp).length;
+      const mufinsCount = vendors.length;
+      const counterEl = document.getElementById('sync-counter');
+      if (counterEl) {
+        counterEl.textContent = `MDP Entries: ${mdpCount} | MUFINS Total: ${mufinsCount}`;
+      }
+    }
+
+    // Calculate next unified sequential ID across both MDP & CORE MUFINS II
+    function getNextId() {
+      const ids = vendors.map(v => Number(v.id)).filter(n => !Number.isNaN(n));
+      if (ids.length === 0) return 1;
+      return Math.max(...ids) + 1;
+    }
+
+    // View Switcher
+    function switchView(view) {
+      currentView = view;
+      const panelMdp = document.getElementById('panel-mdp');
+      const panelMufins = document.getElementById('panel-mufins');
+      const divider = document.getElementById('split-divider');
+      const sidebar = document.getElementById('mdp-sidebar');
+
+      const tabMdp = document.getElementById('tab-mdp');
+      const tabMufins = document.getElementById('tab-mufins');
+      const tabSplit = document.getElementById('tab-split');
+
+      [tabMdp, tabMufins, tabSplit].forEach(t => {
+        t.className = 'px-2.5 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white cursor-pointer';
+      });
+
+      if (view === 'mdp') {
+        panelMdp.classList.remove('hidden');
+        panelMdp.classList.add('flex');
+        panelMufins.classList.add('hidden');
+        panelMufins.classList.remove('flex');
+        divider.classList.add('hidden');
+        sidebar.classList.remove('hidden');
+        tabMdp.className = 'px-2.5 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 bg-rose-600 text-white shadow cursor-pointer';
+      } else if (view === 'mufins') {
+        panelMdp.classList.add('hidden');
+        panelMdp.classList.remove('flex');
+        panelMufins.classList.remove('hidden');
+        panelMufins.classList.add('flex');
+        divider.classList.add('hidden');
+        document.getElementById('mufins-badge').classList.add('hidden');
+        tabMufins.className = 'px-2.5 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 bg-[#236cb2] text-white shadow cursor-pointer';
+      } else if (view === 'split') {
+        panelMdp.classList.remove('hidden');
+        panelMdp.classList.add('flex');
+        panelMufins.classList.remove('hidden');
+        panelMufins.classList.add('flex');
+        divider.classList.remove('hidden');
+        sidebar.classList.add('hidden');
+        document.getElementById('mufins-badge').classList.add('hidden');
+        tabSplit.className = 'px-2.5 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 bg-emerald-600 text-white shadow cursor-pointer';
+      }
+    }
+
+    function toggleMdpSidebar() {
+      const sidebar = document.getElementById('mdp-sidebar');
+      sidebar.classList.toggle('hidden');
+    }
+
+    // =========================================================
+    // RENDER SYSTEM 1: MDP TABLE
+    // =========================================================
+    function renderMdpTable() {
+      const tbody = document.getElementById('mdp-table-body');
+      const showingText = document.getElementById('mdp-showing-text');
+      const searchQuery = (document.getElementById('mdp-search-input').value || '').trim().toLowerCase();
+
+      let mdpItems = vendors
+        .filter(v => v.inMdp)
+        .sort((a, b) => (a.mdpOrder ?? 999) - (b.mdpOrder ?? 999));
+
+      if (searchQuery) {
+        mdpItems = mdpItems.filter(item =>
+          String(item.id).includes(searchQuery) ||
+          (item.mdpName || '').toLowerCase().includes(searchQuery)
+        );
+      }
+
+      tbody.innerHTML = '';
+
+      if (mdpItems.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="3" class="py-8 text-center text-gray-400 text-[13px]">No Vehicle Insurance Vendor found.</td>
+          </tr>
+        `;
+        showingText.textContent = 'Data showing 0 to 0 of 0 entries';
+        return;
+      }
+
+      mdpItems.forEach(item => {
+        const isHighlighted = item.uid === lastHighlightedUid;
+        const tr = document.createElement('tr');
+        tr.className = `hover:bg-gray-50/90 transition-colors ${isHighlighted ? 'sync-highlight' : ''}`;
+        tr.innerHTML = `
+          <td class="py-3.5 px-5 text-gray-800">${item.id}</td>
+          <td class="py-3.5 px-4 text-gray-800 font-normal">${escapeHtml(item.mdpName)}</td>
+          <td class="py-3.5 px-6">
+            <div class="flex items-center justify-center gap-3">
+              <button
+                onclick="openMdpModal('edit', '${item.uid}')"
+                title="Edit Vendor"
+                class="text-gray-800 hover:text-[#d92d3a] transition cursor-pointer p-1"
+              >
+                <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+              </button>
+
+              <button
+                onclick="openDeleteModal('${item.uid}', 'mdp')"
+                title="Delete Vendor"
+                class="text-gray-800 hover:text-[#d92d3a] transition cursor-pointer p-1"
+              >
+                <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      showingText.textContent = `Data showing 1 to ${mdpItems.length} of ${mdpItems.length} entries`;
+    }
+
+    function changeMdpPage(delta) {
+      showToast('Menampilkan halaman 1 dari 1', 'info');
+    }
+
+    // =========================================================
+    // RENDER SYSTEM 2: CORE MUFINS II TABLE
+    // =========================================================
+    function renderMufinsTable() {
+      const tbody = document.getElementById('mufins-table-body');
+      const f = mufinsActiveFilters;
+
+      const filtered = vendors.filter(v => {
+        if (f.name && !(v.mufinsName || '').toLowerCase().includes(f.name)) return false;
+        if (f.address1 && !(v.address1 || '').toLowerCase().includes(f.address1)) return false;
+        if (f.address2 && !(v.address2 || '').toLowerCase().includes(f.address2)) return false;
+        if (f.city && !(v.city || '').toLowerCase().includes(f.city)) return false;
+        if (f.postalCode && !(v.postalCode || '').toLowerCase().includes(f.postalCode)) return false;
+        if (f.telephone && !(v.telephone || '').toLowerCase().includes(f.telephone)) return false;
+        if (f.fax && !(v.fax || '').toLowerCase().includes(f.fax)) return false;
+        if (f.email && !(v.email || '').toLowerCase().includes(f.email)) return false;
+        if (f.activeOnly && !v.active) return false;
+        if (f.note && !(v.note || '').toLowerCase().includes(f.note)) return false;
+        return true;
+      });
+
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr class="mufins-row-odd">
+            <td colspan="12" class="py-4 text-center text-gray-500">No records found matching search criteria.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      filtered.forEach((item, index) => {
+        const isEven = (index + 1) % 2 === 0;
+        const isHighlighted = item.uid === lastHighlightedUid;
+        const tr = document.createElement('tr');
+        tr.className = `${isEven ? 'mufins-row-even' : 'mufins-row-odd'} border-b border-[#e5e2d9] ${isHighlighted ? 'sync-highlight' : ''}`;
+
+        tr.innerHTML = `
+          <td class="py-1.5 px-2.5 border-r border-[#dcdcdc] text-center font-bold text-[#333333] whitespace-nowrap">${item.id}</td>
+          <td class="py-1.5 px-2.5 border-r border-[#dcdcdc] text-[#222222] whitespace-nowrap">
+            ${escapeHtml(item.mufinsName)}
+          </td>
+          <td class="py-1.5 px-2.5 border-r border-[#dcdcdc] text-[#222222] whitespace-nowrap">${escapeHtml(item.address1)}</td>
+          <td class="py-1.5 px-2.5 border-r border-[#dcdcdc] text-[#222222] whitespace-nowrap">${escapeHtml(item.address2)}</td>
+          <td class="py-1.5 px-2.5 border-r border-[#dcdcdc] text-[#222222] whitespace-nowrap">${escapeHtml(item.city)}</td>
+          <td class="py-1.5 px-2.5 border-r border-[#dcdcdc] text-[#222222] whitespace-nowrap">${escapeHtml(item.postalCode)}</td>
+          <td class="py-1.5 px-2.5 border-r border-[#dcdcdc] text-[#222222] whitespace-nowrap">${escapeHtml(item.telephone)}</td>
+          <td class="py-1.5 px-2.5 border-r border-[#dcdcdc] text-[#222222] whitespace-nowrap">${escapeHtml(item.fax)}</td>
+          <td class="py-1.5 px-2.5 border-r border-[#dcdcdc] text-[#222222] whitespace-nowrap">${escapeHtml(item.email)}</td>
+          <td class="py-1.5 px-2.5 border-r border-[#dcdcdc] text-[#222222] whitespace-nowrap">${item.active ? 'true' : 'false'}</td>
+          <td class="py-1.5 px-2.5 border-r border-[#dcdcdc] text-[#222222] whitespace-nowrap">${escapeHtml(item.note)}</td>
+          <td class="py-1 px-2 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button
+                onclick="openMufinsFormModal('detail', '${item.uid}')"
+                title="View Detail"
+                class="hover:scale-110 transition-transform cursor-pointer"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 18 18">
+                  <rect x="1" y="1" width="16" height="16" rx="1.5" fill="#ffffff" stroke="#4a7ebb" stroke-width="1.4"/>
+                  <rect x="1" y="1" width="16" height="4" fill="#5b9bd5"/>
+                  <line x1="1" y1="9" x2="17" y2="9" stroke="#8cb4e2" stroke-width="1"/>
+                  <line x1="1" y1="13" x2="17" y2="13" stroke="#8cb4e2" stroke-width="1"/>
+                  <line x1="6" y1="5" x2="6" y2="17" stroke="#8cb4e2" stroke-width="1"/>
+                  <line x1="12" y1="5" x2="12" y2="17" stroke="#8cb4e2" stroke-width="1"/>
+                </svg>
+              </button>
+
+              <button
+                onclick="openMufinsFormModal('edit', '${item.uid}')"
+                title="Edit Vendor"
+                class="hover:scale-110 transition-transform cursor-pointer"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 18 18">
+                  <rect x="2" y="2" width="12" height="14" rx="1" fill="#ffffff" stroke="#4a7ebb" stroke-width="1.3"/>
+                  <line x1="4" y1="5.5" x2="11" y2="5.5" stroke="#8cb4e2" stroke-width="1.1"/>
+                  <line x1="4" y1="8.5" x2="9.5" y2="8.5" stroke="#8cb4e2" stroke-width="1.1"/>
+                  <line x1="4" y1="11.5" x2="8" y2="11.5" stroke="#8cb4e2" stroke-width="1.1"/>
+                  <path d="M9.5 13.5l5.5-5.5 2 2-5.5 5.5-2.5.5z" fill="#f5b82e" stroke="#8a5a00" stroke-width="1"/>
+                </svg>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function handleMufinsSearch(e) {
+      e.preventDefault();
+      mufinsActiveFilters = {
+        name: document.getElementById('mf-filter-name').value.trim().toLowerCase(),
+        address1: document.getElementById('mf-filter-addr1').value.trim().toLowerCase(),
+        address2: document.getElementById('mf-filter-addr2').value.trim().toLowerCase(),
+        city: document.getElementById('mf-filter-city').value.trim().toLowerCase(),
+        postalCode: document.getElementById('mf-filter-postal').value.trim().toLowerCase(),
+        telephone: document.getElementById('mf-filter-tel').value.trim().toLowerCase(),
+        fax: document.getElementById('mf-filter-fax').value.trim().toLowerCase(),
+        email: document.getElementById('mf-filter-email').value.trim().toLowerCase(),
+        activeOnly: document.getElementById('mf-filter-active').checked,
+        note: document.getElementById('mf-filter-note').value.trim().toLowerCase()
+      };
+      renderMufinsTable();
+    }
+
+    function resetMufinsSearch() {
+      document.getElementById('mufins-search-form').reset();
+      mufinsActiveFilters = {
+        name: '',
+        address1: '',
+        address2: '',
+        city: '',
+        postalCode: '',
+        telephone: '',
+        fax: '',
+        email: '',
+        activeOnly: false,
+        note: ''
+      };
+      renderMufinsTable();
+    }
+
+    function renderAll() {
+      renderMdpTable();
+      renderMufinsTable();
+      updateSyncCounter();
+    }
+
+    // =========================================================
+    // MDP CRUD OPERATIONS (ADD, EDIT, DELETE -> SYNC TO MUFINS)
+    // =========================================================
+    function openMdpModal(mode, uid = null) {
+      const backdrop = document.getElementById('mdp-modal-backdrop');
+      const title = document.getElementById('mdp-modal-title');
+      const uidInput = document.getElementById('mdp-edit-uid');
+      const idInput = document.getElementById('mdp-vendor-id-input');
+      const nameInput = document.getElementById('mdp-vendor-name-input');
+
+      if (mode === 'edit' && uid) {
+        const vendor = vendors.find(v => v.uid === uid);
+        if (!vendor) return;
+        title.textContent = 'Edit Vehicle Insurance Vendor';
+        uidInput.value = vendor.uid;
+        idInput.value = vendor.id;
+        nameInput.value = vendor.mdpName;
+      } else {
+        title.textContent = 'Add Vehicle Insurance Vendor';
+        uidInput.value = '';
+        idInput.value = getNextId();
+        nameInput.value = '';
+      }
+
+      backdrop.classList.remove('hidden');
+      setTimeout(() => nameInput.focus(), 40);
+    }
+
+    function closeMdpModal() {
+      document.getElementById('mdp-modal-backdrop').classList.add('hidden');
+    }
+
+    function saveMdpVendor(e) {
+      e.preventDefault();
+      const uid = document.getElementById('mdp-edit-uid').value;
+      const rawName = document.getElementById('mdp-vendor-name-input').value.trim();
+      if (!rawName) return;
+
+      if (uid) {
+        const vendor = vendors.find(v => v.uid === uid);
+        if (vendor) {
+          vendor.mdpName = rawName;
+          vendor.mufinsName = rawName;
+          lastHighlightedUid = vendor.uid;
+          saveState();
+          renderAll();
+          notifyCrossSystemSync(`Berhasil mengubah "${rawName}" (ID: ${vendor.id}) di MDP & CORE MUFINS II`);
+        }
+      } else {
+        const nextId = getNextId();
+        const minOrder = vendors
+          .filter(v => v.mdpOrder !== null)
+          .reduce((min, v) => Math.min(min, v.mdpOrder), 1);
+
+        const newUid = 'v-' + Date.now();
+        const newVendor = {
+          uid: newUid,
+          id: nextId,
+          inMdp: true,
+          mdpOrder: minOrder - 1,
+          mdpName: rawName,
+          mufinsName: rawName,
+          address1: '',
+          address2: '',
+          city: '',
+          postalCode: '',
+          telephone: '',
+          fax: '',
+          email: '',
+          active: true,
+          note: ''
+        };
+
+        vendors.push(newVendor);
+        lastHighlightedUid = newUid;
+        saveState();
+        renderAll();
+        notifyCrossSystemSync(`"${rawName}" (ID: ${nextId}) ditambahkan ke MDP & otomatis muncul di CORE MUFINS II`);
+      }
+
+      closeMdpModal();
+    }
+
+    function openDeleteModal(uid, source = 'mdp') {
+      const vendor = vendors.find(v => v.uid === uid);
+      if (!vendor) return;
+      pendingDeleteUid = uid;
+      pendingDeleteSource = source;
+      const displayName = vendor.mdpName || vendor.mufinsName;
+      document.getElementById('delete-vendor-label').textContent = `${displayName} (ID: ${vendor.id})`;
+      document.getElementById('mdp-delete-backdrop').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteUid = null;
+      document.getElementById('mdp-delete-backdrop').classList.add('hidden');
+    }
+
+    function confirmDeleteVendor() {
+      if (!pendingDeleteUid) return;
+      const idx = vendors.findIndex(v => v.uid === pendingDeleteUid);
+      if (idx !== -1) {
+        const removed = vendors[idx];
+        const displayName = removed.mdpName || removed.mufinsName;
+        const removedId = removed.id;
+        vendors.splice(idx, 1);
+        saveState();
+        renderAll();
+        if (pendingDeleteSource === 'mufins') {
+          closeMufinsModal();
+        }
+        notifyCrossSystemSync(`"${displayName}" (ID: ${removedId}) dihapus dari MDP & CORE MUFINS II`);
+      }
+      closeDeleteModal();
+    }
+
+    // =========================================================
+    // CORE MUFINS II CRUD OPERATIONS (NEW, EDIT, DETAIL, DELETE)
+    // =========================================================
+    function openMufinsFormModal(mode, uid = null) {
+      const backdrop = document.getElementById('mufins-modal-backdrop');
+      const title = document.getElementById('mufins-modal-title');
+      const modeInput = document.getElementById('mf-modal-mode');
+      const uidInput = document.getElementById('mf-edit-uid');
+
+      const idEl = document.getElementById('mf-form-id');
+      const nameEl = document.getElementById('mf-form-name');
+      const addr1El = document.getElementById('mf-form-addr1');
+      const addr2El = document.getElementById('mf-form-addr2');
+      const cityEl = document.getElementById('mf-form-city');
+      const postalEl = document.getElementById('mf-form-postal');
+      const telEl = document.getElementById('mf-form-tel');
+      const faxEl = document.getElementById('mf-form-fax');
+      const emailEl = document.getElementById('mf-form-email');
+      const activeEl = document.getElementById('mf-form-active');
+      const noteEl = document.getElementById('mf-form-note');
+      const syncCheckbox = document.getElementById('mf-form-sync-mdp');
+      const linkedBadge = document.getElementById('mf-linked-badge');
+
+      const deleteBtn = document.getElementById('mf-delete-btn');
+      const saveBtn = document.getElementById('mf-save-btn');
+
+      modeInput.value = mode;
+      const isReadOnly = mode === 'detail';
+
+      [nameEl, addr1El, addr2El, cityEl, postalEl, telEl, faxEl, emailEl, activeEl, noteEl, syncCheckbox].forEach(el => {
+        el.disabled = isReadOnly;
+      });
+
+      if (mode === 'add') {
+        const nextId = getNextId();
+        title.textContent = 'Insurance Vendor — New';
+        uidInput.value = '';
+        idEl.value = nextId;
+        nameEl.value = '';
+        addr1El.value = '';
+        addr2El.value = '';
+        cityEl.value = '';
+        postalEl.value = '';
+        telEl.value = '';
+        faxEl.value = '';
+        emailEl.value = '';
+        activeEl.checked = true;
+        noteEl.value = '';
+        syncCheckbox.checked = true;
+        linkedBadge.textContent = `ID: ${nextId} • Auto-Sync to MDP`;
+        linkedBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold';
+        deleteBtn.classList.add('hidden');
+        saveBtn.classList.remove('hidden');
+      } else {
+        const vendor = vendors.find(v => v.uid === uid);
+        if (!vendor) return;
+        uidInput.value = vendor.uid;
+        idEl.value = vendor.id;
+        nameEl.value = vendor.mufinsName;
+        addr1El.value = vendor.address1;
+        addr2El.value = vendor.address2;
+        cityEl.value = vendor.city;
+        postalEl.value = vendor.postalCode;
+        telEl.value = vendor.telephone;
+        faxEl.value = vendor.fax;
+        emailEl.value = vendor.email;
+        activeEl.checked = vendor.active;
+        noteEl.value = vendor.note;
+
+        syncCheckbox.checked = vendor.inMdp;
+        if (vendor.inMdp) {
+          linkedBadge.textContent = `ID: ${vendor.id} • Linked to MDP`;
+          linkedBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold';
+        } else {
+          linkedBadge.textContent = `ID: ${vendor.id} • MUFINS Only (Centang untuk sync ke MDP)`;
+          linkedBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-gray-100 text-gray-600 font-bold';
+        }
+
+        if (mode === 'detail') {
+          title.textContent = 'Insurance Vendor — Detail';
+          deleteBtn.classList.add('hidden');
+          saveBtn.classList.add('hidden');
+        } else {
+          title.textContent = 'Insurance Vendor — Edit';
+          deleteBtn.classList.remove('hidden');
+          saveBtn.classList.remove('hidden');
+        }
+      }
+
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeMufinsModal() {
+      document.getElementById('mufins-modal-backdrop').classList.add('hidden');
+    }
+
+    function saveMufinsVendor(e) {
+      e.preventDefault();
+      const mode = document.getElementById('mf-modal-mode').value;
+      if (mode === 'detail') return;
+
+      const uid = document.getElementById('mf-edit-uid').value;
+      const nameVal = document.getElementById('mf-form-name').value.trim();
+      if (!nameVal) return;
+
+      const syncToMdp = document.getElementById('mf-form-sync-mdp').checked;
+      const payload = {
+        mufinsName: nameVal,
+        address1: document.getElementById('mf-form-addr1').value.trim(),
+        address2: document.getElementById('mf-form-addr2').value.trim(),
+        city: document.getElementById('mf-form-city').value.trim(),
+        postalCode: document.getElementById('mf-form-postal').value.trim(),
+        telephone: document.getElementById('mf-form-tel').value.trim(),
+        fax: document.getElementById('mf-form-fax').value.trim(),
+        email: document.getElementById('mf-form-email').value.trim(),
+        active: document.getElementById('mf-form-active').checked,
+        note: document.getElementById('mf-form-note').value.trim()
+      };
+
+      if (mode === 'edit' && uid) {
+        const vendor = vendors.find(v => v.uid === uid);
+        if (vendor) {
+          Object.assign(vendor, payload);
+          if (syncToMdp) {
+            if (!vendor.inMdp) {
+              const minOrder = vendors.filter(v => v.mdpOrder !== null).reduce((m, v) => Math.min(m, v.mdpOrder), 1);
+              vendor.mdpOrder = minOrder - 1;
+            }
+            vendor.inMdp = true;
+            vendor.mdpName = nameVal;
+          } else {
+            vendor.inMdp = false;
+            vendor.mdpOrder = null;
+            vendor.mdpName = '';
+          }
+          lastHighlightedUid = vendor.uid;
+          saveState();
+          renderAll();
+          notifyCrossSystemSync(`Data "${nameVal}" (ID: ${vendor.id}) diperbarui di CORE MUFINS II${syncToMdp ? ' & MDP' : ''}`);
+        }
+      } else if (mode === 'add') {
+        const newUid = 'v-' + Date.now();
+        const nextId = getNextId();
+        let mdpOrder = null;
+        if (syncToMdp) {
+          const minOrder = vendors.filter(v => v.mdpOrder !== null).reduce((m, v) => Math.min(m, v.mdpOrder), 1);
+          mdpOrder = minOrder - 1;
+        }
+        vendors.push({
+          uid: newUid,
+          id: nextId,
+          inMdp: syncToMdp,
+          mdpOrder,
+          mdpName: syncToMdp ? nameVal : '',
+          ...payload
+        });
+        lastHighlightedUid = newUid;
+        saveState();
+        renderAll();
+        notifyCrossSystemSync(`"${nameVal}" (ID: ${nextId}) ditambahkan di CORE MUFINS II${syncToMdp ? ' & otomatis muncul di MDP' : ''}`);
+      }
+
+      closeMufinsModal();
+    }
+
+    function deleteFromMufinsModal() {
+      const uid = document.getElementById('mf-edit-uid').value;
+      if (!uid) return;
+      openDeleteModal(uid, 'mufins');
+    }
+
+    // =========================================================
+    // RESET DATA & NOTIFICATIONS
+    // =========================================================
+    function openResetModal() {
+      document.getElementById('reset-modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal-backdrop').classList.add('hidden');
+    }
+
+    function confirmResetData() {
+      vendors = getInitialVendors();
+      lastHighlightedUid = null;
+      resetMufinsSearch();
+      document.getElementById('mdp-search-input').value = '';
+      saveState();
+      renderAll();
+      closeResetModal();
+      showToast('Data awal berhasil dipulihkan pada MDP & CORE MUFINS II', 'success');
+    }
+
+    function notifyCrossSystemSync(message) {
+      if (currentView === 'mdp') {
+        document.getElementById('mufins-badge').classList.remove('hidden');
+      }
+      showToast(message, 'success');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success' ? 'bg-slate-900 border-emerald-500' : 'bg-slate-800 border-blue-400';
+
+      toast.className = `${bgClass} text-white border-l-4 px-4 py-3 rounded-lg shadow-xl text-xs flex items-center gap-2.5 max-w-sm pointer-events-auto transition-all duration-300`;
+      toast.innerHTML = `
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="leading-snug">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+      switchView('mdp');
+    });
+  </script>
+</body>
+</html>
